@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ငွေလွှဲပြေစာ ပို့ရန်</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#12141f;--panel:#1d2031;--line:#3a3e5a;--text:#f2efe6;--muted:#a9acc2;--gold:#f5b942;--green:#167d47;--red:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 system-ui,"Noto Sans Myanmar","Padauk",sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:21px;margin:0 0 12px}
+.warn{border-left:4px solid var(--gold);background:var(--panel);padding:10px 12px;margin:0 0 16px}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.acc span{color:var(--muted)}
+.acc b{display:block;font-size:20px;letter-spacing:1px}
+label{display:block;margin:16px 0 6px}
+select,input{width:100%;padding:11px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 16px;background:var(--line);color:var(--text)}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.qty{display:flex;align-items:center;gap:14px;margin-top:16px}
+.qty span{flex:1}
+.qty button{width:48px;height:44px;font-size:22px;padding:0}
+.ticket{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:12px 22px;background:var(--gold);color:#241a03;border-radius:8px}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-9px}
+.ticket::after{right:-9px}
+.ticket strong{font-size:24px}
+#send{width:100%;padding:14px;background:var(--green);font-weight:700}
+#msg{color:var(--red);min-height:27px;margin:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>🧾 ငွေလွှဲပြေစာ ပို့ရန်</h1>
+  <p class="warn">⚠️ အသစ်ဝင်သူ၊ သက်တမ်းတိုး / Upgrade လုပ်သူ အားလုံး ပြေစာကို Chat ထဲ မပို့ဘဲ ဒီနေရာမှာသာ ထည့်ပါ။</p>
+  <div id="accounts">ခဏစောင့်ပါ…</div>
+
+  <form id="form" novalidate>
+    <label for="pkg">Package</label>
+    <select id="pkg"><option value="">— ရွေးပါ —</option></select>
+
+    <div class="qty" id="qtyBox" hidden>
+      <span>ဇာတ်ကား အရေအတွက်</span>
+      <button type="button" id="minus" aria-label="လျှော့">−</button>
+      <b id="qty">1</b>
+      <button type="button" id="plus" aria-label="တိုး">+</button>
+    </div>
+
+    <div class="ticket"><span>ကျသင့်ငွေ</span><strong id="total">0 Ks</strong></div>
+
+    <label for="note" id="noteLabel">မှတ်ချက် (မထည့်လည်းရ)</label>
+    <input id="note" maxlength="200">
+    <label for="tx">ပြေစာနံပါတ် နောက်ဆုံး ၆ လုံး</label>
+    <input id="tx" inputmode="numeric" autocomplete="off">
+    <label for="slip">ပြေစာပုံ</label>
+    <input id="slip" type="file" accept="image/*">
+
+    <p id="msg" role="alert"></p>
+    <button id="send" disabled>ပြေစာ ပို့မည်</button>
+  </form>
+
+  <div id="done" hidden>
+    <h2>✅ ပြေစာ ပို့ပြီးပါပြီ</h2>
+    <p id="order"></p>
+    <button type="button" id="close">ပိတ်မည်</button>
+  </div>
+</main>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+tg?.setHeaderColor?.('#12141f');
+tg?.setBackgroundColor?.('#12141f');
+
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const money = n => n.toLocaleString('en-US') + ' Ks';
+let packages = {}, qty = 1;
+const current = () => packages[$('pkg').value];
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function copy(text, button) {
+  const done = () => {
+    button.textContent = '✓ ကူးပြီး';
+    setTimeout(() => button.textContent = 'Copy', 1500);
+  };
+  const fallback = () => {
+    const area = el('textarea', text);
+    document.body.append(area);
+    area.select();
+    if (document.execCommand('copy')) done();
+    area.remove();
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback();
+}
+
+function accountRow(a) {
+  const row = el('div', '', 'acc'), info = el('div'), button = el('button', 'Copy');
+  info.append(el('span', `${a.type} (${a.name})`), el('b', a.number));
+  button.type = 'button';
+  button.onclick = () => copy(a.number, button);
+  row.append(info, button);
+  return row;
+}
+
+function addGroup(label, list) {
+  if (!list.length) return;
+  const group = el('optgroup');
+  group.label = label;
+  group.append(...list.map(([key, p]) => new Option(`${p.name} - ${money(p.price)}`, key)));
+  $('pkg').append(group);
+}
+
+function update() {
+  const p = current(), single = p?.kind === 'single';
+  if (!single) qty = 1;
+  $('qtyBox').hidden = !single;
+  $('qty').textContent = qty;
+  $('total').textContent = money(p ? p.price * qty : 0);
+  $('noteLabel').textContent = single ? 'ဝယ်လိုသော ဇာတ်ကားနာမည် (မဖြစ်မနေ)' : 'မှတ်ချက် (မထည့်လည်းရ)';
+}
+
+async function load() {
+  try {
+    const response = await fetch('/api/upload-config');
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    packages = data.packages;
+    $('accounts').replaceChildren(...data.payments.map(accountRow));
+    const all = Object.entries(packages);
+    addGroup('🎬 VIP Packages', all.filter(([, p]) => p.kind !== 'up').sort((a, b) => a[1].price - b[1].price));
+    addGroup('🔄 Member ဟောင်း သက်တမ်းတိုး / Upgrade', all.filter(([, p]) => p.kind === 'up'));
+    if (packages[query.get('pkg')]) $('pkg').value = query.get('pkg');
+    update();
+    if (tg?.initData) $('send').disabled = false;
+    else $('msg').textContent = 'Telegram Bot ထဲက ခလုတ်ကနေ ပြန်ဖွင့်ပါ';
+  } catch {
+    $('accounts').textContent = 'အချက်အလက် မရပါ။ ပိတ်ပြီး ပြန်ဖွင့်ပါ။';
+  }
+}
+
+$('pkg').onchange = update;
+$('minus').onclick = () => { qty = Math.max(1, qty - 1); update(); };
+$('plus').onclick = () => { qty = Math.min(20, qty + 1); update(); };
+// Burmese digits become 0-9; a pasted full ID keeps its last 6
+$('tx').oninput = e => {
+  e.target.value = e.target.value.replace(/[၀-၉]/g, d => d.charCodeAt(0) - 0x1040).replace(/\D/g, '').slice(-6);
+};
+
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  const p = current(), file = $('slip').files[0], note = $('note').value.trim(), tx = $('tx').value;
+  const problem = !p ? 'Package ရွေးပါ'
+    : p.kind === 'single' && !note ? 'ဇာတ်ကားနာမည် ရေးပါ'
+    : tx.length !== 6 ? 'ပြေစာနံပါတ် ၆ လုံး ထည့်ပါ'
+    : !file ? 'ပြေစာပုံ ထည့်ပါ'
+    : file.size > 7 * 1024 * 1024 ? 'ပုံက 7 MB ထက် မကြီးရပါ' : '';
+  $('msg').textContent = problem;
+  if (problem) return;
+
+  const body = new FormData();
+  const fields = { bot: query.get('bot') || 0, initData: tg.initData, package: $('pkg').value, qty, note, tx_id: tx };
+  Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+  body.append('slip', file);
+  $('send').disabled = true;
+  $('send').textContent = 'ပို့နေသည်…';
+
+  try {
+    const response = await fetch('/api/upload-slip', { method: 'POST', body });
+    const data = await response.json().catch(() => ({}));
+    if (!data.ok) {
+      throw new Error(response.status === 403 ? 'Mini App ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ' : data.error || 'Server error ဖြစ်နေပါသည်။ ထပ်စမ်းပါ');
+    }
+    $('form').hidden = true;
+    $('done').hidden = false;
+    $('order').textContent = `Order ${data.order_id} ကို Admin စစ်ပြီး Bot ကနေ အကြောင်းကြားပါမယ်။`;
+    tg.HapticFeedback?.notificationOccurred('success');
+  } catch (error) {
+    $('msg').textContent = error instanceof TypeError
+      ? 'Internet စစ်ပါ။ ထပ်မပို့ခင် «ကျွန်ုပ်၏ Order များ» ကို ကြည့်ပါ'
+      : error.message;
+    $('send').disabled = false;
+    $('send').textContent = 'ပြေစာ ပို့မည်';
+  }
+};
+
+$('close').onclick = () => tg.close();
+load();
+</script>
+</body>
+</html>
