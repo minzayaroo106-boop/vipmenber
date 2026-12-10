@@ -85,17 +85,17 @@
     .req-star { color: #f87171; }
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 9px;
     }
     .tab-btn {
       flex: 1;
-      padding: 9px 8px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #0f172a;
       color: #94a3b8;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -113,7 +113,7 @@
     .pkg-btn {
       position: relative;
       text-align: left;
-      padding: 10px 10px;
+      padding: 10px;
       border-radius: 11px;
       border: 1.5px solid #334155;
       background: #0f172a;
@@ -132,9 +132,10 @@
     }
     .pkg-name {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       line-height: 1.3;
+      padding-right: 14px;
     }
     .pkg-price {
       display: block;
@@ -154,54 +155,6 @@
       font-weight: 700;
     }
     .pkg-btn.selected .pkg-check { display: inline; }
-    .qty-box {
-      display: none;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 11px;
-      padding: 10px 12px;
-      margin-bottom: 13px;
-    }
-    .qty-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .qty-btn {
-      width: 34px;
-      height: 34px;
-      border: none;
-      border-radius: 9px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 19px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .qty-btn:disabled { background: #334155; color: #64748b; }
-    .qty-val {
-      min-width: 52px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .qty-total {
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid #1e293b;
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #94a3b8;
-    }
-    .qty-total b { color: #4ade80; font-size: 14.5px; }
     input[type="text"], textarea {
       width: 100%;
       padding: 11px 12px;
@@ -221,10 +174,16 @@
       text-align: center;
       background: #0f172a;
       cursor: pointer;
-      margin-bottom: 13px;
+      margin-bottom: 6px;
     }
     .upload-box input { display: none; }
     .upload-box p { font-size: 13.5px; color: #38bdf8; word-break: break-word; }
+    .hint {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 13px;
+      line-height: 1.4;
+    }
     #preview {
       max-width: 100%;
       max-height: 220px;
@@ -260,7 +219,7 @@
   <div class="container">
     <h1>🧾 ငွေလွှဲပြေစာ ပို့ရန်</h1>
     <div class="warn-banner">
-      ⚠️ မန်ဘာအသစ် နှင့် <b>သက်တမ်းတိုး / Upgrade</b> အားလုံး ဤနေရာတွင် Package နှိပ်ရွေးပြီး ပြေစာတင်ပေးပါ။
+      ⚠️ မန်ဘာအသစ် နှင့် <b>သက်တမ်းတိုး / Upgrade</b> အားလုံး ဤနေရာတွင်သာ ပြေစာတင်ပေးပါ။ Admin အတည်ပြုပြီးသည်နှင့် Link / Credit ကို Bot မှ အလိုအလျောက် ပို့ပေးပါမည်။
     </div>
 
     <div class="pay-box">
@@ -269,40 +228,27 @@
     </div>
 
     <span class="sec-label">🎬 ဝယ်ယူမည့် Package နှိပ်ရွေးပါ <span class="req-star">*</span></span>
-    <div class="tabs" id="pkgTabs" style="display:none;">
-      <button type="button" class="tab-btn active" id="tabStd" onclick="switchTab('std')">🎬 VIP အသစ်</button>
+    <div class="tabs" id="pkgTabs">
+      <button type="button" class="tab-btn active" id="tabVip" onclick="switchTab('vip')">🎬 VIP</button>
+      <button type="button" class="tab-btn" id="tabCredit" onclick="switchTab('credit')">🎟️ 1-Movie</button>
       <button type="button" class="tab-btn" id="tabUp" onclick="switchTab('up')">🔄 သက်တမ်းတိုး</button>
     </div>
     <div class="pkg-grid" id="pkgGrid">
       <div style="grid-column:1/-1; color:#94a3b8; font-size:13px;">ခဏစောင့်ပါ...</div>
     </div>
 
-    <div class="qty-box" id="qtyBox">
-      <div class="qty-row">
-        <span style="font-size:13.5px; font-weight:600; color:#e2e8f0;">🎞️ ဇာတ်ကားအရေအတွက်</span>
-        <div class="qty-controls">
-          <button type="button" class="qty-btn" id="qtyMinus" onclick="changeQty(-1)">−</button>
-          <span class="qty-val" id="qtyVal">1 ကား</span>
-          <button type="button" class="qty-btn" id="qtyPlus" onclick="changeQty(1)">+</button>
-        </div>
-      </div>
-      <div class="qty-total">
-        <span>စုစုပေါင်းကျသင့်ငွေ</span>
-        <b id="totalPriceText">1,000 Ks</b>
-      </div>
-    </div>
-
     <label class="sec-label" for="txInput">🔢 ပြေစာနံပါတ် နောက်ဆုံး ၆ လုံး (Transaction ID) <span class="req-star">*</span></label>
     <input type="text" id="txInput" inputmode="numeric" maxlength="12" placeholder="ဥပမာ – 849201" />
 
-    <span class="sec-label">📸 ငွေလွှဲပြေစာပုံ (Screenshot) <span class="req-star">*</span></span>
+    <span class="sec-label">📸 ငွေလွှဲပြေစာပုံ (အပြည့်အစုံ) <span class="req-star">*</span></span>
     <div class="upload-box" onclick="document.getElementById('slipInput').click()">
       <input type="file" id="slipInput" accept="image/*" />
       <p id="uploadText">➕ ဤနေရာကို နှိပ်၍ ပြေစာပုံရွေးပါ</p>
       <img id="preview" alt="Preview" />
     </div>
+    <div class="hint">📌 ငွေပမာဏ၊ အချိန်နှင့် ပြေစာနံပါတ် အပြည့်အစုံ ပါဝင်သော ပုံကိုသာ တင်ပေးပါ။</div>
 
-    <label class="sec-label" for="noteInput" id="noteLabel">📝 မှတ်ချက် (မထည့်လည်းရသည်)</label>
+    <label class="sec-label" for="noteInput">📝 မှတ်ချက် (မထည့်လည်းရသည်)</label>
     <textarea id="noteInput" rows="2" placeholder="မှတ်ချက်ရှိပါက ရေးနိုင်ပါသည်..."></textarea>
 
     <button id="submitBtn" class="btn" onclick="submitSlip()">✅ ပြေစာ ပေးပို့မည်</button>
@@ -323,23 +269,17 @@
 
     let selectedFile = null;
     let isSubmitting = false;
-    let allPkgs = [];
-    let pkgMap = {};
-    let selectedPkgKey = "";
-    let activeTab = "std";
-    let currentQty = 1;
+    let allItems = [];
+    let itemMap = {};
+    let selectedKey = "";
+    let activeTab = "vip";
     let botIsOpen = true;
 
-    function fmtKs(n) {
-      return Number(n || 0).toLocaleString("en-US") + " Ks";
-    }
-
-    function shortPkgLabel(p) {
-      if (p.key === "special") return "1 Movie (အထူး)";
-      if (p.is_upgrade) {
-        return (p.label || "").replace("⬆️ Upgrade ", "⬆️ ").replace("Upgrade ", "");
+    function shortLabel(item) {
+      if (item.category === "up") {
+        return (item.label || "").replace("⬆️ Upgrade ", "⬆️ ").replace("Upgrade ", "");
       }
-      return p.label || p.key;
+      return item.label || item.key;
     }
 
     function copyText(num, btn) {
@@ -370,23 +310,22 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      document.getElementById("tabStd").classList.toggle("active", tab === "std");
+      document.getElementById("tabVip").classList.toggle("active", tab === "vip");
+      document.getElementById("tabCredit").classList.toggle("active", tab === "credit");
       document.getElementById("tabUp").classList.toggle("active", tab === "up");
-      renderPkgButtons();
+      renderButtons();
 
-      // လက်ရှိရွေးထားသော Package သည် ဤ Tab ထဲမပါပါက Tab ထဲက ပထမဆုံးဖွင့်ထားသော Package ကို အလိုအလျောက်ရွေးမည်
-      const cur = pkgMap[selectedPkgKey];
-      const matchesTab = cur && ((tab === "up") === Boolean(cur.is_upgrade));
-      if (!matchesTab) {
-        const first = allPkgs.find(p => p.open && ((tab === "up") === Boolean(p.is_upgrade)));
-        if (first) selectPackage(first.key);
+      const cur = itemMap[selectedKey];
+      if (!cur || cur.category !== tab) {
+        const first = allItems.find(p => p.open && p.category === tab);
+        if (first) selectItem(first.key);
       }
     }
 
-    function renderPkgButtons() {
+    function renderButtons() {
       const grid = document.getElementById("pkgGrid");
       grid.innerHTML = "";
-      const list = allPkgs.filter(p => (activeTab === "up") === Boolean(p.is_upgrade));
+      const list = allItems.filter(p => p.category === activeTab);
 
       if (!list.length) {
         grid.innerHTML = '<div style="grid-column:1/-1; color:#94a3b8; font-size:13px;">ဖွင့်ထားသော Package မရှိသေးပါ။</div>';
@@ -396,13 +335,13 @@
       list.forEach(p => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "pkg-btn" + (p.key === selectedPkgKey ? " selected" : "") + (!p.open ? " disabled" : "");
+        btn.className = "pkg-btn" + (p.key === selectedKey ? " selected" : "") + (!p.open ? " disabled" : "");
         btn.disabled = !p.open;
-        btn.onclick = () => selectPackage(p.key);
+        btn.onclick = () => selectItem(p.key);
 
         const nm = document.createElement("span");
         nm.className = "pkg-name";
-        nm.textContent = p.open ? shortPkgLabel(p) : `${shortPkgLabel(p)} (ပိတ်)`;
+        nm.textContent = p.open ? shortLabel(p) : `${shortLabel(p)} (ပိတ်)`;
 
         const pr = document.createElement("span");
         pr.className = "pkg-price";
@@ -419,53 +358,22 @@
       });
     }
 
-    function selectPackage(key) {
-      const pkg = pkgMap[key];
-      if (!pkg || !pkg.open) return;
-      selectedPkgKey = key;
-      currentQty = 1;
-      renderPkgButtons();
-      updateDynamicUI();
+    function selectItem(key) {
+      const item = itemMap[key];
+      if (!item || !item.open) return;
+      selectedKey = key;
+      renderButtons();
+      updateSubmitBtn();
     }
 
-    function changeQty(delta) {
-      currentQty = Math.max(1, Math.min(20, currentQty + delta));
-      updateDynamicUI();
-    }
-
-    function updateDynamicUI() {
-      const pkg = pkgMap[selectedPkgKey];
-      const qtyBox = document.getElementById("qtyBox");
+    function updateSubmitBtn() {
       const btn = document.getElementById("submitBtn");
-      const noteLabel = document.getElementById("noteLabel");
-      const noteInput = document.getElementById("noteInput");
-
-      if (!pkg) {
-        qtyBox.style.display = "none";
-        if (!isSubmitting) btn.textContent = "✅ ပြေစာ ပေးပို့မည်";
-        return;
-      }
-
-      if (pkg.allow_qty) {
-        qtyBox.style.display = "block";
-        document.getElementById("qtyVal").textContent = currentQty + " ကား";
-        document.getElementById("qtyMinus").disabled = currentQty <= 1;
-        document.getElementById("qtyPlus").disabled = currentQty >= 20;
-        const total = (pkg.unit_price || 0) * currentQty;
-        document.getElementById("totalPriceText").textContent = fmtKs(total);
-        noteLabel.innerHTML = '🎬 ဝယ်လိုသော ဇာတ်ကားနာမည် <span class="req-star">*</span>';
-        noteInput.placeholder = "ဝယ်ယူလိုသော ဇာတ်ကားနာမည်(များ) မဖြစ်မနေ ရေးပေးပါ...";
-        if (!isSubmitting) {
-          btn.textContent = total > 0 ? `✅ ပြေစာ ပေးပို့မည် (${fmtKs(total)})` : "✅ ပြေစာ ပေးပို့မည်";
-        }
+      const item = itemMap[selectedKey];
+      if (isSubmitting) return;
+      if (item && item.price) {
+        btn.textContent = `✅ ပြေစာ ပေးပို့မည် (${item.price})`;
       } else {
-        currentQty = 1;
-        qtyBox.style.display = "none";
-        noteLabel.textContent = "📝 မှတ်ချက် (မထည့်လည်းရသည်)";
-        noteInput.placeholder = pkg.is_upgrade ? "သက်တမ်းတိုး မှတ်ချက်ရှိပါက ရေးနိုင်သည်..." : "မှတ်ချက်ရှိပါက ရေးနိုင်သည်...";
-        if (!isSubmitting) {
-          btn.textContent = pkg.price ? `✅ ပြေစာ ပေးပို့မည် (${pkg.price})` : "✅ ပြေစာ ပေးပို့မည်";
-        }
+        btn.textContent = "✅ ပြေစာ ပေးပို့မည်";
       }
     }
 
@@ -540,34 +448,41 @@
           btn.disabled = true;
         }
 
-        allPkgs = data.packages || [];
-        pkgMap = {};
-        let hasUp = false;
-        allPkgs.forEach(p => {
-          pkgMap[p.key] = p;
-          if (p.is_upgrade) hasUp = true;
+        allItems = data.items || [];
+        itemMap = {};
+        let hasVip = false, hasCredit = false, hasUp = false;
+        allItems.forEach(p => {
+          itemMap[p.key] = p;
+          if (p.category === "vip") hasVip = true;
+          if (p.category === "credit") hasCredit = true;
+          if (p.category === "up") hasUp = true;
         });
 
-        document.getElementById("pkgTabs").style.display = hasUp ? "flex" : "none";
+        document.getElementById("tabVip").style.display = hasVip ? "block" : "none";
+        document.getElementById("tabCredit").style.display = hasCredit ? "block" : "none";
+        document.getElementById("tabUp").style.display = hasUp ? "block" : "none";
 
-        const preObj = pkgMap[preselectedPkg];
+        const preObj = itemMap[preselectedPkg];
         if (preObj && preObj.open) {
-          activeTab = preObj.is_upgrade ? "up" : "std";
-          selectedPkgKey = preObj.key;
+          activeTab = preObj.category;
+          selectedKey = preObj.key;
         } else {
-          const firstOpen = allPkgs.find(p => p.open && !p.is_upgrade) || allPkgs.find(p => p.open);
+          const firstOpen = allItems.find(p => p.open && p.category === "vip")
+            || allItems.find(p => p.open && p.category === "credit")
+            || allItems.find(p => p.open);
           if (firstOpen) {
-            activeTab = firstOpen.is_upgrade ? "up" : "std";
-            selectedPkgKey = firstOpen.key;
+            activeTab = firstOpen.category;
+            selectedKey = firstOpen.key;
           }
         }
 
-        document.getElementById("tabStd").classList.toggle("active", activeTab === "std");
+        document.getElementById("tabVip").classList.toggle("active", activeTab === "vip");
+        document.getElementById("tabCredit").classList.toggle("active", activeTab === "credit");
         document.getElementById("tabUp").classList.toggle("active", activeTab === "up");
-        renderPkgButtons();
-        updateDynamicUI();
+        renderButtons();
+        updateSubmitBtn();
 
-        if (!selectedPkgKey && botIsOpen) {
+        if (!selectedKey && botIsOpen) {
           msgBox.className = "msg err";
           msgBox.textContent = "⚠️ လက်ရှိတွင် ဖွင့်ထားသော Package မရှိသေးပါ။";
           btn.disabled = true;
@@ -584,9 +499,8 @@
       const btn = document.getElementById("submitBtn");
       const txId = document.getElementById("txInput").value.trim().replace(/\s+/g, "");
       const note = document.getElementById("noteInput").value.trim();
-      const pkgObj = pkgMap[selectedPkgKey];
 
-      if (!selectedPkgKey || !pkgObj) {
+      if (!selectedKey || !itemMap[selectedKey]) {
         msgBox.className = "msg err";
         msgBox.textContent = "⚠️ ဝယ်ယူမည့် Package ခလုတ်တစ်ခုကို နှိပ်ရွေးပေးပါ။";
         return;
@@ -605,13 +519,6 @@
         return;
       }
 
-      if (pkgObj.allow_qty && !note) {
-        msgBox.className = "msg err";
-        msgBox.textContent = "⚠️ 1 Movie ဝယ်ယူရန် ဇာတ်ကားနာမည် ထည့်ရေးပေးပါ။";
-        document.getElementById("noteInput").focus();
-        return;
-      }
-
       isSubmitting = true;
       btn.disabled = true;
       btn.textContent = "⏳ ပေးပို့နေပါသည်...";
@@ -623,8 +530,7 @@
       fd.append("bot_key", botKey);
       fd.append("user_name", userName);
       fd.append("username", username);
-      fd.append("package", selectedPkgKey);
-      fd.append("qty", String(currentQty));
+      fd.append("package", selectedKey);
       fd.append("tx_id", txId);
       fd.append("note", note);
       fd.append("slip", selectedFile);
@@ -634,7 +540,7 @@
         const data = await res.json();
         if (data.ok) {
           msgBox.className = "msg ok";
-          msgBox.textContent = `✅ ပြေစာပေးပို့ပြီးပါပြီ (Order #${data.order_id})။ Admin စစ်ဆေးပြီး Bot မှ အကြောင်းပြန်ပေးပါမည် 🙏`;
+          msgBox.textContent = `✅ ပြေစာပေးပို့ပြီးပါပြီ (Order #${data.order_id})။ Admin အတည်ပြုပြီးသည်နှင့် Link / Credit ကို Bot မှ အလိုအလျောက် ပို့ပေးပါမည် 🙏`;
           btn.textContent = "✅ ပေးပို့ပြီးပါပြီ (ပိတ်ရန်နှိပ်ပါ)";
           btn.disabled = false;
           btn.onclick = () => { if (tg) tg.close(); };
@@ -643,14 +549,14 @@
           msgBox.textContent = "❌ " + (data.error || "ပေးပို့မရပါ။");
           isSubmitting = false;
           btn.disabled = false;
-          updateDynamicUI();
+          updateSubmitBtn();
         }
       } catch (e) {
         msgBox.className = "msg err";
         msgBox.textContent = "❌ Network အဆင်မပြေပါ။ ပြန်လည်ကြိုးစားပေးပါ။";
         isSubmitting = false;
         btn.disabled = false;
-        updateDynamicUI();
+        updateSubmitBtn();
       }
     }
 
